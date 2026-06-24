@@ -329,6 +329,7 @@ class CogNavStack:
 
             self.current_path = self.planner.plan(
                 self.gp_map.mu_grid, self.gp_map.sigma_grid, start, goal_g)
+            print(f"Path length = {len(self.current_path)}")
 
         # σ-Adaptive MPC
         v, omega, sigma = self.mpc.compute_control(

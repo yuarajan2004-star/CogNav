@@ -112,8 +112,19 @@ class CVaRAStarPlanner:
         cvar_map = mu_map + self.z_alpha * sigma_map
         
         # Obstacle threshold: cells with CVaR cost > threshold are impassable
-        obstacle_thresh = 0.7  # conservative (lower = more cautious)
+        # Dynamic threshold prevents startup deadlock when GP uncertainty is high
+        obstacle_thresh = max(0.95, np.percentile(cvar_map, 98))
         obstacle_mask = cvar_map > obstacle_thresh
+
+        # Ensure start and goal are always traversable
+        obstacle_mask[start[0], start[1]] = False
+        obstacle_mask[goal[0], goal[1]] = False
+
+        # Emergency fallback if almost entire map becomes blocked
+        if obstacle_mask.mean() > 0.95:
+            obstacle_mask = mu_map > 0.85
+
+        print(f"Free cells={(~obstacle_mask).sum()} Blocked={obstacle_mask.sum()}")
         
         # ── A* search ──
         def heuristic(a, b):
