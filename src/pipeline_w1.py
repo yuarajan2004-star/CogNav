@@ -299,7 +299,7 @@ class CogNavStack:
         t = torch.FloatTensor(patch).unsqueeze(0).unsqueeze(0)  # (1,1,32,32)
         with torch.no_grad():
             prob, unc, _ = self.edl_net.predict_with_uncertainty(t)
-        return float(prob[0]), float(unc[0])
+        return float(prob.item()), float(unc.item())
 
     def process_lidar(self, angles, ranges, robot: RobotState,
                        edl_uncertainties: np.ndarray) -> None:
